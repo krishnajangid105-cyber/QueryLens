@@ -1,0 +1,6 @@
+<div class="card"><div class="stats"><div><b>{{ n }}</b><span>indexes scanned</span></div><div><b>{{ issues|length }}</b><span>issues</span></div>
+ <div><b>{{ reclaim|bytes }}</b><span>reclaimable</span></div><div><b>{{ reset or 'never' }}</b><span>stats reset</span></div></div></div>
+<div class="card"><table><tr><th>kind</th><th>index</th><th>size</th><th>why</th><th>drop</th></tr>
+{% for i in issues %}<tr><td><span class="tag">{{ i.kind }}</span></td><td>{{ i.index.qname }}</td><td>{{ i.index.size_bytes|bytes }}</td><td>{{ i.detail }}</td>
+ <td><code>{{ i.drop_sql }}</code>{% if not i.safe_to_drop %}<br><span class="muted">review first</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">Nothing redundant or unused.</td></tr>{% endfor %}</table></div>

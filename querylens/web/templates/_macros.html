@@ -1,0 +1,12 @@
+{% macro node(n, total_ms, flagged) %}
+<li>
+ <div class="node {{ 'flag' if n.path in flagged }}">
+  <div class="bar" style="width: {{ [100.0 * n.total_ms / total_ms, 100]|min if total_ms else 0 }}%"></div>
+  <div class="nl"><b>{{ n.label }}</b>
+   {% for k in flagged.get(n.path, []) %}<span class="tag">{{ k }}</span>{% endfor %}</div>
+  <div class="nm">est {{ n.plan_rows|num }} → act {{ n.actual_rows|num if n.actual_rows is not none else '–' }}
+   × {{ n.loops }} · self {{ '%.1f'|format(n.exclusive_ms) }} ms · total {{ '%.1f'|format(n.total_ms) }} ms</div>
+ </div>
+ {% if n.children %}<ul>{% for c in n.children %}{{ node(c, total_ms, flagged) }}{% endfor %}</ul>{% endif %}
+</li>
+{% endmacro %}

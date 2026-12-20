@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% block body %}
+<section class="tab" id="tab-analyze">
+ <div class="card">
+  <label>Demo query
+   <select id="demo" onchange="document.getElementById('sql').value=this.value">
+    <option value="">— pick one or paste your own —</option>
+    {% for d in demos %}<option value="{{ d.sql }}">{{ d.name }}</option>{% endfor %}
+   </select></label>
+  <form>
+   <textarea id="sql" name="sql" rows="7" spellcheck="false" placeholder="SELECT ... (separate several queries with ; to advise on a workload)"></textarea>
+   <div class="row">
+    <input name="params" placeholder='params JSON, e.g. [42, "shipped"] (optional)' size="34">
+    <button hx-post="/profile" hx-target="#out" hx-indicator="#spin">Profile plan</button>
+    <button class="alt" hx-post="/advise" hx-target="#out" hx-indicator="#spin">Advise indexes</button>
+    <span id="spin" class="htmx-indicator">working…</span>
+   </div>
+   <p class="muted">Profiling runs <code>EXPLAIN (ANALYZE, BUFFERS)</code> inside a rolled-back transaction. Advising only uses HypoPG hypothetical indexes.</p>
+  </form>
+ </div>
+ <div id="out"></div>
+</section>
+<section class="tab" id="tab-hygiene" hidden>
+ <div class="card"><button hx-get="/hygiene" hx-target="#hy" hx-indicator="#spin2">Scan schema</button> <span id="spin2" class="htmx-indicator">scanning…</span></div>
+ <div id="hy"></div>
+</section>
+<section class="tab" id="tab-nplus1" hidden>
+ <div class="card"><form>
+  <textarea id="log" name="log" rows="10" spellcheck="false" placeholder="Paste PostgreSQL log lines (log_statement=all or log_min_duration_statement=0)"></textarea>
+  <div class="row"><input type="number" name="threshold" value="5" min="3" style="width:5em" title="repeat threshold">
+  <button hx-post="/nplus1" hx-target="#np">Detect N+1</button>
+  <button type="button" class="alt" onclick="fetch('/nplus1/sample').then(r=>r.text()).then(t=>log.value=t)">Load sample log</button></div>
+ </form></div><div id="np"></div>
+</section>
+<section class="tab" id="tab-bench" hidden>
+ <div class="card"><form><div class="row">
+  <input type="number" name="runs" value="10" min="3" style="width:5em" title="runs per query">
+  <button hx-post="/benchmark" hx-target="#bm" hx-indicator="#spin3" hx-disabled-elt="this">Run before/after benchmark</button>
+  <span id="spin3" class="htmx-indicator">building indexes &amp; measuring — can take a few minutes…</span></div>
+  <p class="muted">Builds the recommended indexes with <code>CREATE INDEX CONCURRENTLY</code> on the demo database, re-measures, then drops them.</p></form></div>
+ <div id="bm"></div>
+</section>
+{% endblock %}
