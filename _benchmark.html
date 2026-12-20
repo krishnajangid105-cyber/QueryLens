@@ -1,0 +1,5 @@
+<div class="card"><table><tr><th>query</th><th>p50 before</th><th>p50 after</th><th>p95 before</th><th>p95 after</th><th>server before→after</th><th>speedup</th></tr>
+{% for r in res.rows %}<tr><td>{{ r.name }}</td><td>{{ '%.1f'|format(r.before.p50) }} ms</td><td>{{ '%.1f'|format(r.after.p50) }} ms</td>
+<td>{{ '%.1f'|format(r.before.p95) }} ms</td><td>{{ '%.1f'|format(r.after.p95) }} ms</td>
+<td>{{ '%.1f'|format(r.before.server_ms) }}→{{ '%.1f'|format(r.after.server_ms) }} ms</td><td><b>{{ '%.1f'|format(r.speedup) }}×</b></td></tr>{% endfor %}</table></div>
+<div class="card"><b>Indexes built</b>{% for r in res.advice.recommendations %}<pre>{{ r.candidate.ddl(name=r.candidate.name, concurrently=True) }};  -- {{ '%.1f'|format(res.build_seconds.get(r.candidate.name, 0)) }}s</pre>{% endfor %}</div>

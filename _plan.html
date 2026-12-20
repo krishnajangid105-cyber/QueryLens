@@ -1,0 +1,14 @@
+{% from "_macros.html" import node %}
+<div class="card">
+ <div class="stats"><div><b>{{ '%.1f'|format(report.execution_ms or 0) }} ms</b><span>execution</span></div>
+  <div><b>{{ '%.2f'|format(report.planning_ms or 0) }} ms</b><span>planning</span></div>
+  <div><b>{{ report.total_cost|num }}</b><span>plan cost</span></div>
+  <div><b>{{ report.buffers['Shared Hit Blocks']|num }} / {{ report.buffers['Shared Read Blocks']|num }}</b><span>buffers hit / read</span></div>
+  <div><b>{{ report.findings|length }}</b><span>findings</span></div></div>
+</div>
+{% for f in report.findings %}
+<div class="card finding {{ f.severity }}"><span class="sev">{{ f.severity }}</span> <b>{{ f.kind }}</b>
+ <p>{{ f.message }}</p><p class="fix">→ {{ f.suggestion }}</p></div>
+{% else %}<div class="card ok">No bottlenecks flagged.</div>{% endfor %}
+<div class="card"><h3>Plan</h3><ul class="tree">{{ node(report.root, total_ms, flagged) }}</ul>
+ <details><summary>Raw JSON</summary><pre>{{ raw }}</pre></details></div>

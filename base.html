@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QueryLens</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://unpkg.com/htmx.org@1.9.12"></script>
+</head><body>
+<header><div class="wrap"><span class="logo">Query<b>Lens</b></span>
+<nav hx-boost="false">
+ <a href="#" data-tab="analyze" class="on">Plan &amp; advisor</a><a href="#" data-tab="hygiene">Index hygiene</a>
+ <a href="#" data-tab="nplus1">N+1 log</a><a href="#" data-tab="bench">Benchmark</a></nav></div></header>
+<main class="wrap">{% block body %}{% endblock %}</main>
+<script>
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();
+ document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x===a));
+ document.querySelectorAll('section.tab').forEach(s=>s.hidden=s.id!=='tab-'+a.dataset.tab);}));
+</script></body></html>

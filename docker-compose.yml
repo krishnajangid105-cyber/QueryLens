@@ -1,0 +1,32 @@
+services:
+  db:
+    build: ./db
+    environment:
+      POSTGRES_USER: querylens
+      POSTGRES_PASSWORD: querylens
+      POSTGRES_DB: shop
+      SEED_CUSTOMERS: ${SEED_CUSTOMERS:-200000}
+      SEED_PRODUCTS: ${SEED_PRODUCTS:-20000}
+      SEED_ORDERS: ${SEED_ORDERS:-3000000}
+      SEED_ITEMS: ${SEED_ITEMS:-6000000}
+    command: >
+      postgres -c work_mem=2MB -c shared_buffers=512MB -c maintenance_work_mem=512MB
+      -c max_parallel_workers_per_gather=0
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U querylens -d shop"]
+      interval: 5s
+      timeout: 3s
+      retries: 120
+      start_period: 30s
+  app:
+    build: .
+    environment:
+      QUERYLENS_DSN: postgresql://querylens:querylens@db:5432/shop
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["8000:8000"]
+    volumes: ["./demo:/app/demo:ro"]
+volumes:
+  pgdata:

@@ -1,0 +1,19 @@
+<div class="card">
+ <div class="stats"><div><b>-{{ '%.1f'|format(res.total_gain_pct) }}%</b><span>workload planner cost</span></div>
+  <div><b>{{ res.recommendations|length }}</b><span>indexes recommended</span></div>
+  <div><b>{{ res.evaluated }}</b><span>hypothetical indexes costed</span></div></div>
+ <p class="muted">Costed with HypoPG — no real index was created. Greedy selection: each pick is re-costed on top of the previous ones.</p>
+</div>
+{% for r in res.recommendations %}
+<div class="card rec"><span class="tag">{{ r.candidate.kind }}</span> <b>-{{ '%.1f'|format(r.gain_pct) }}%</b> cost · ~{{ r.size_bytes|bytes }}
+ <pre>{{ r.candidate.ddl(name=r.candidate.name, concurrently=True, if_not_exists=True) }};</pre>
+ <p class="muted">{{ r.candidate.reason }}</p></div>
+{% else %}<div class="card ok">No candidate cut the workload cost by the minimum threshold.</div>{% endfor %}
+<div class="card"><table><tr><th>query</th><th>cost before</th><th>cost after</th><th>change</th></tr>
+ {% for e in res.per_query %}<tr><td>{{ e.name }}</td><td>{{ e.before|num }}</td><td>{{ e.after|num }}</td><td>-{{ '%.0f'|format(e.gain_pct) }}%</td></tr>{% endfor %}</table></div>
+{% for w in res.warnings %}<p class="muted">⚠ {{ w }}</p>{% endfor %}
+{% if res.recommendations %}
+<form method="post" action="/migration" class="card"><input type="hidden" name="indexes" value="{{ payload }}">
+ <b>Export safe migration</b> <select name="fmt"><option value="sql">Plain SQL (psql / Flyway)</option><option value="alembic">Alembic</option></select>
+ <button>Download</button> <span class="muted">CONCURRENTLY, lock_timeout, IF NOT EXISTS, invalid-index check, rollback</span></form>
+{% endif %}

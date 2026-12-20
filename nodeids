@@ -1,0 +1,18 @@
+[
+  "tests/test_core.py::test_esr_ordering",
+  "tests/test_core.py::test_existing_index_suppresses_candidate",
+  "tests/test_core.py::test_expression_and_null_partial",
+  "tests/test_core.py::test_fingerprint_collapses_literals",
+  "tests/test_core.py::test_join_and_pk_probe",
+  "tests/test_core.py::test_limit_overestimate_not_flagged",
+  "tests/test_core.py::test_migration_is_concurrent_and_guarded",
+  "tests/test_core.py::test_n_plus_one",
+  "tests/test_core.py::test_nested_loop_blowup_and_misestimate_origin_only",
+  "tests/test_core.py::test_params_parse",
+  "tests/test_core.py::test_partial_index_from_stats",
+  "tests/test_core.py::test_redundant_detection",
+  "tests/test_core.py::test_seq_scan_flagged",
+  "tests/test_core.py::test_sort_spill_and_exclusive_time",
+  "tests/test_core.py::test_split_statements",
+  "tests/test_integration.py::test_hypopg_recommends_and_never_creates_real_indexes"
+]

@@ -1,0 +1,6 @@
+<div class="card"><b>{{ n }}</b> statements parsed · <b>{{ hits|length }}</b> N+1 pattern(s)</div>
+{% for h in hits %}<div class="card finding critical"><span class="sev">{{ h.count }}×</span> <b>{{ h.table or 'query' }}</b>
+ <pre>{{ h.fingerprint }}</pre>
+ <p class="muted">pid {{ h.pid }} · {{ h.distinct_params }} distinct parameter sets · {{ '%.0f'|format(h.total_ms) }} ms total</p>
+ {% if h.parent %}<p class="muted">preceded by: <code>{{ h.parent }}</code></p>{% endif %}
+ <p class="fix">→ {{ h.suggestion }}</p></div>{% endfor %}
